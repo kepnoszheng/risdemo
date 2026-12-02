@@ -1,0 +1,5 @@
+# .NET 编译输出
+bin/
+obj/
+*.exe
+*.pdb
