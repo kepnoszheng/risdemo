@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using RIS.Desktop.Data;
 using RIS.Desktop.Models;
@@ -41,6 +42,8 @@ public static class ExamService
 
     public static (bool Ok, string Message, Exam? Exam) Register(Exam exam)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Registrar);
+        if (!roleOk) return (false, roleMsg, null);
         if (exam.PatientId <= 0) return (false, "请选择患者", null);
         if (exam.ExamItemId <= 0) return (false, "请选择检查项目", null);
 
@@ -53,12 +56,20 @@ public static class ExamService
         using var db = new RisDbContext();
         db.Exams.Add(exam);
         db.SaveChanges();
+
+        // 登记后模拟把检查申请推送至 PACS，生成 StudyInstanceUID（幂等）
+        PacsService.PushWorklist(exam);
+        db.SaveChanges();
+
         AuditService.Log("检查登记", $"{exam.ExamNo}");
         return (true, "检查登记成功", exam);
     }
 
     public static (bool Ok, string Message) Schedule(int examId, DateTime time)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Registrar);
+        if (!roleOk) return (false, roleMsg);
+
         using var db = new RisDbContext();
         var exam = db.Exams.Find(examId);
         if (exam is null) return (false, "检查记录不存在");
@@ -75,6 +86,9 @@ public static class ExamService
 
     public static (bool Ok, string Message) StartExam(int examId)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Technician);
+        if (!roleOk) return (false, roleMsg);
+
         using var db = new RisDbContext();
         var exam = db.Exams.Find(examId);
         if (exam is null) return (false, "检查记录不存在");
@@ -83,7 +97,7 @@ public static class ExamService
 
         exam.Status = ExamStatus.InProgress;
         exam.TechnicianId = AppSession.CurrentUser?.Id;
-        exam.StudyDateTime = DateTime.Now;
+        exam.StudyDateTime ??= DateTime.Now;
         exam.UpdatedAt = DateTime.Now;
         db.SaveChanges();
         AuditService.Log("开始检查", exam.ExamNo);
@@ -92,6 +106,9 @@ public static class ExamService
 
     public static (bool Ok, string Message) CompleteExam(int examId)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Technician);
+        if (!roleOk) return (false, roleMsg);
+
         using var db = new RisDbContext();
         var exam = db.Exams.Find(examId);
         if (exam is null) return (false, "检查记录不存在");
@@ -107,9 +124,12 @@ public static class ExamService
         return (true, "检查已完成");
     }
 
+    /// <summary>
+    /// 生成检查号：EX + 日期时分秒 + 6 位随机数；数据库对 ExamNo 有唯一索引兜底，冲突时由上层报错重试。
+    /// </summary>
     private static string GenerateExamNo()
     {
-        string prefix = "EX" + DateTime.Now.ToString("yyyyMMddHHmmss");
-        return prefix + new Random().Next(10, 99).ToString();
+        var rand = RandomNumberGenerator.GetInt32(100000, 999999);
+        return "EX" + DateTime.Now.ToString("yyyyMMddHHmmss") + rand;
     }
 }

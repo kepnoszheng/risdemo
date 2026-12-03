@@ -5,7 +5,13 @@ namespace RIS.Desktop.Models;
 public class Exam
 {
     public int Id { get; set; }
+
+    /// <summary>Accession Number（检查号），RIS 与 PACS 对接的业务主键。</summary>
     public string ExamNo { get; set; } = "";
+
+    /// <summary>DICOM Study Instance UID，检查实例唯一标识，由模拟对接 PACS 时生成。</summary>
+    public string StudyInstanceUid { get; set; } = "";
+
     public int PatientId { get; set; }
     public Patient? Patient { get; set; }
     public int ExamItemId { get; set; }

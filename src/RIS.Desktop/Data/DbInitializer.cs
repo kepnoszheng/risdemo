@@ -121,7 +121,12 @@ public static class DbInitializer
             Priority = ExamPriority.Normal, ScheduledTime = now.AddHours(-6), StudyDateTime = now.AddHours(-5),
             TechnicianId = tech.Id, RegisterUserId = registrar.Id, CreatedAt = now, UpdatedAt = now,
         };
-        db.Exams.AddRange(e1, e2, e3, e4, e5);
+        var seedExams = new[] { e1, e2, e3, e4, e5 };
+        for (var i = 0; i < seedExams.Length; i++)
+        {
+            seedExams[i].StudyInstanceUid = $"1.2.826.1.368.2026.20261201.{i + 1:D4}";
+        }
+        db.Exams.AddRange(seedExams);
         db.SaveChanges();
 
         // 示例报告

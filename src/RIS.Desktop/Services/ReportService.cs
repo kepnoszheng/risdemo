@@ -59,23 +59,31 @@ public static class ReportService
 
     public static (bool Ok, string Message) Save(int examId, string findings, string impression, bool submit)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Doctor);
+        if (!roleOk) return (false, roleMsg);
         if (string.IsNullOrWhiteSpace(findings) && string.IsNullOrWhiteSpace(impression))
             return (false, "所见和诊断意见不能都为空");
 
         using var db = new RisDbContext();
+        var exam = db.Exams.Find(examId);
+        if (exam is null) return (false, "检查记录不存在");
+        if (exam.Status is not (ExamStatus.Completed or ExamStatus.Reported))
+            return (false, "仅检查完成后的记录可书写报告");
+
         var report = db.Reports.FirstOrDefault(r => r.ExamId == examId);
         if (report is null)
         {
             report = new Report { ExamId = examId };
             db.Reports.Add(report);
         }
+        else if (report.Status == ReportStatus.Approved)
+        {
+            return (false, "已审核通过的报告不可修改；如需修改请先退回");
+        }
 
         report.Findings = findings.Trim();
         report.Impression = impression.Trim();
         report.ReportDoctorId = AppSession.CurrentUser?.Id;
-
-        var exam = db.Exams.Find(examId);
-        if (exam is null) return (false, "检查记录不存在");
 
         if (submit)
         {
@@ -112,6 +120,9 @@ public static class ReportService
 
     public static (bool Ok, string Message) Approve(int reportId)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Auditor);
+        if (!roleOk) return (false, roleMsg);
+
         using var db = new RisDbContext();
         var report = db.Reports.Find(reportId);
         if (report is null) return (false, "报告不存在");
@@ -135,6 +146,8 @@ public static class ReportService
 
     public static (bool Ok, string Message) Reject(int reportId, string reason)
     {
+        var (roleOk, roleMsg) = RoleGuard.RequireAny(UserRole.Admin, UserRole.Auditor);
+        if (!roleOk) return (false, roleMsg);
         if (string.IsNullOrWhiteSpace(reason)) return (false, "请填写退回原因");
 
         using var db = new RisDbContext();

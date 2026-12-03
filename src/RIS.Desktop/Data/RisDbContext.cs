@@ -40,6 +40,7 @@ public class RisDbContext : DbContext
         modelBuilder.Entity<Exam>(e =>
         {
             e.HasIndex(x => x.ExamNo).IsUnique();
+            e.HasIndex(x => x.StudyInstanceUid);
             e.HasIndex(x => x.Status);
             e.HasIndex(x => x.PatientId);
         });
