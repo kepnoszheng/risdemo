@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.EntityFrameworkCore;
 
 namespace RIS.Desktop.Data;
@@ -12,7 +13,10 @@ public static class DbConfig
 {
     public static DbProvider Provider { get; set; } = DbProvider.Sqlite;
 
-    public static string ConnectionString { get; set; } = "Data Source=ris.db";
+    /// <summary>数据库文件固定落在程序所在目录，避免相对路径受工作目录影响。</summary>
+    public static string DbPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ris.db");
+
+    public static string ConnectionString { get; set; } = $"Data Source={DbPath}";
 
     public static void UseProvider(DbContextOptionsBuilder options)
     {
