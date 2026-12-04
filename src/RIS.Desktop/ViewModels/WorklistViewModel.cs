@@ -28,7 +28,11 @@ public class WorklistViewModel : ViewModelBase
         };
         _selectedStatusFilter = StatusFilterOptions[0];
 
-        Modalities = DictionaryService.GetModalities();
+        // 设备筛选：首项为“全部设备”（Id=0 表示不按设备过滤）
+        var modalities = new List<Modality> { new() { Id = 0, Code = "", Name = "全部设备" } };
+        modalities.AddRange(DictionaryService.GetModalities());
+        Modalities = modalities;
+        _selectedModalityFilter = Modalities[0];
 
         var role = AppSession.CurrentUser?.Role;
         CanSchedule = role is UserRole.Admin or UserRole.Registrar;
@@ -94,7 +98,8 @@ public class WorklistViewModel : ViewModelBase
     private void Search()
     {
         Exams.Clear();
-        foreach (var e in ExamService.GetExams(SelectedStatusFilter?.Value, Keyword, SelectedModalityFilter?.Id))
+        var modalityId = SelectedModalityFilter is { Id: > 0 } m ? m.Id : (int?)null;
+        foreach (var e in ExamService.GetExams(SelectedStatusFilter?.Value, Keyword, modalityId))
             Exams.Add(e);
         Message = null;
     }
