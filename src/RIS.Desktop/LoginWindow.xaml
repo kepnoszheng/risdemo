@@ -36,8 +36,8 @@
                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-120,-120,0"/>
                 <Ellipse Width="200" Height="200" Stroke="#3B62C4" StrokeThickness="1" Opacity="0.4"
                          HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,-70"/>
-                <Ellipse Width="90" Height="90" Fill="#2563EB" Opacity="0.9"
-                         HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-30,0,0,-30"/>
+                <Ellipse Width="170" Height="170" Stroke="#3B62C4" StrokeThickness="1" Opacity="0.35"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-75,0,0,-75"/>
 
                 <StackPanel VerticalAlignment="Center" Margin="40,0,32,0">
                     <Border Width="52" Height="52" CornerRadius="14" Background="#FFFFFF" Opacity="0.95"
