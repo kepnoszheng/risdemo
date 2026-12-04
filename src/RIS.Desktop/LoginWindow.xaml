@@ -12,9 +12,6 @@
         FontFamily="Microsoft YaHei UI, Segoe UI">
     <Border CornerRadius="0" ClipToBounds="True"
             BorderBrush="#DDE3EC" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.18" Color="#0F172A"/>
-        </Border.Effect>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="380"/>
