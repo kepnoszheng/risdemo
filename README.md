@@ -10,6 +10,37 @@
 - 开发过程中使用 **Vibe Coding（AI 辅助编码）** 快速生成基础原型脚手架与重复 CRUD 代码，以节省搭环境、写样板代码的时间；
 - **业务流程、状态流转规则、数据库字段设计、分层重构、权限与校验逻辑，均由本人结合放射科真实需求梳理、修改与调试**；AI 生成的耦合代码、拼接 SQL、缺失流程校验等问题，在本项目中做了重构与补齐。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/screenshots/login.png" width="43%" alt="登录页" />
+  <img src="docs/screenshots/dashboard.png" width="55%" alt="工作台" />
+</p>
+
+| 检查工作台 | 检查登记 |
+|:---:|:---:|
+| <img src="docs/screenshots/worklist.png" alt="检查工作台" /> | <img src="docs/screenshots/register.png" alt="检查登记" /> |
+| **报告编写** | **报告审核** |
+| <img src="docs/screenshots/report.png" alt="报告编写" /> | <img src="docs/screenshots/approve.png" alt="报告审核" /> |
+| **患者管理** | **用户管理** |
+| <img src="docs/screenshots/patient.png" alt="患者管理" /> | <img src="docs/screenshots/users.png" alt="用户管理" /> |
+
+## 界面实现
+
+界面**没有引入任何第三方 UI 组件库**（未使用 MaterialDesign、HandyControl 等），全部基于 WPF 原生控件重写 `ControlTemplate`，样式集中在 `src/RIS.Desktop/App.xaml`：
+
+- **设计令牌**：品牌色 / 中性色 / 语义色、圆角、字号统一为资源，页面中不出现硬编码颜色；
+- **控件统一**：按钮（主 / 次 / 危险 / 幽灵四套，含 hover / pressed / disabled 态）、输入框、下拉框、日期选择器、滚动条均自绘，替掉系统默认的 Windows 经典外观；
+- **表格现代化**：表头 / 行 / 单元格三级样式拆分，去掉默认焦点框，悬停高亮、选中态品牌色；
+- **页面结构**：统一为「左列表 + 右表单」双栏卡片，表单区改两列网格排布，解决窄容器下滚动条挤压与按钮裁切。
+
+改造中遇到并解决的几个 WPF 细节：
+
+- 自定义 `TextBox` 模板若不 `TemplateBinding` 内部的 `ScrollBarVisibility`，多行文本框会失去滚动；
+- 直接覆盖 `DatePickerTextBox` 模板会导致日期文本塌缩、只剩日历按钮，应只重写 `DatePicker` 外层容器；
+- 全局把 `DataGrid.Background` 设为白色会盖住外层卡片圆角，需设为 `Transparent` 由容器提供白底；
+- 自定义 `ComboBox` 模板后 `DisplayMemberPath` 不再参与 `SelectionBoxItem` 渲染，需要显式提供 `ItemTemplate`。
+
 ## 技术栈
 
 - **语言**：C#
@@ -17,7 +48,7 @@
 - **数据访问**：EF Core 10
 - **数据库**：SQLite（预留 Oracle 切换点）
 - **架构**：MVVM（手写 `ViewModelBase` + `RelayCommand`，无第三方 UI 框架）
-- **分层**：`Models`（实体/枚举）→ `Data`（DbContext、种子数据）→ `Services`（业务逻辑、权限守卫、对接模拟）→ `ViewModels` / `Views`（界面与绑定）
+- **分层**：`Models`（实体/枚举）→ `Data`（DbContext、种子数据）→ `Services`（业务逻辑、权限守卫、对接模拟）→ `ViewModels` / `Views`（界面与绑定，样式集中在 `App.xaml` 资源字典）
 
 ## 业务流程
 
