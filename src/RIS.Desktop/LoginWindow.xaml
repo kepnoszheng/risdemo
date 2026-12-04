@@ -10,7 +10,7 @@
         Background="Transparent"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
         FontFamily="Microsoft YaHei UI, Segoe UI">
-    <Border CornerRadius="14" ClipToBounds="True"
+    <Border CornerRadius="0" ClipToBounds="True"
             BorderBrush="#DDE3EC" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.18" Color="#0F172A"/>
@@ -30,6 +30,14 @@
                         <GradientStop Color="#1D4ED8" Offset="1"/>
                     </LinearGradientBrush>
                 </Grid.Background>
+
+                <!-- 装饰圆环 -->
+                <Ellipse Width="320" Height="320" Stroke="#2B4A99" StrokeThickness="1" Opacity="0.55"
+                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-120,-120,0"/>
+                <Ellipse Width="200" Height="200" Stroke="#3B62C4" StrokeThickness="1" Opacity="0.4"
+                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,-70"/>
+                <Ellipse Width="170" Height="170" Stroke="#3B62C4" StrokeThickness="1" Opacity="0.35"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-75,0,0,-75"/>
 
                 <StackPanel VerticalAlignment="Center" Margin="40,0,32,0">
                     <Border Width="52" Height="52" CornerRadius="14" Background="#FFFFFF" Opacity="0.95"
